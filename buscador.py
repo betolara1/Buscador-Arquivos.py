@@ -137,6 +137,22 @@ class App(tk.Tk):
         self.tree.pack(side='left', fill='both', expand=True)
         scrollbar.pack(side='right', fill='y')
         
+        # --- Ações Rápidas (Excluir Tudo) ---
+        frame_actions = ttk.Frame(self)
+        frame_actions.pack(fill='x', padx=20, pady=(0, 20))
+        
+        ttk.Label(frame_actions, text="Excluir todos da extensão:").pack(side='left', padx=(0, 10))
+        
+        self.combo_delete_ext = ttk.Combobox(frame_actions, state="readonly", width=15, font=("Segoe UI", 10))
+        self.combo_delete_ext.pack(side='left', padx=(0, 10))
+        
+        self.btn_delete_all = tk.Button(frame_actions, text="🗑 Excluir Tudo", command=self.delete_all_by_ext, 
+                               bg="#d9534f", fg="white", activebackground="#c9302c", activeforeground="white",
+                               font=("Segoe UI", 10, "bold"), relief="flat", cursor="hand2", padx=15, pady=4, state='disabled')
+        self.btn_delete_all.pack(side='left')
+        self.btn_delete_all.bind("<Enter>", lambda e: self.btn_delete_all.config(bg="#c9302c") if self.btn_delete_all['state'] != 'disabled' else None)
+        self.btn_delete_all.bind("<Leave>", lambda e: self.btn_delete_all.config(bg="#d9534f") if self.btn_delete_all['state'] != 'disabled' else None)
+
         # Evento de clique na tabela
         self.tree.bind("<ButtonRelease-1>", self.on_tree_click)
 
@@ -162,6 +178,37 @@ class App(tk.Tk):
         self.config_data["analyze_all"] = self.analyze_all_var.get()
         self.config_data["same_folder"] = self.same_folder_var.get()
         save_config(self.config_data)
+
+    def delete_all_by_ext(self):
+        ext_to_delete = self.combo_delete_ext.get()
+        if not ext_to_delete:
+            return
+            
+        if not messagebox.askyesno("Confirmar Exclusão em Massa", f"Tem certeza que deseja excluir TODOS os arquivos com a extensão '{ext_to_delete}' listados nos resultados?"):
+            return
+            
+        deleted_count = 0
+        error_count = 0
+        
+        for parent in self.tree.get_children():
+            for child in self.tree.get_children(parent):
+                values = list(self.tree.item(child, "values"))
+                if values and values[3] == "🗑 Excluir" and values[1] == ext_to_delete:
+                    filepath = os.path.join(values[0], str(values[2]))
+                    try:
+                        if os.path.exists(filepath):
+                            os.remove(filepath)
+                        values[3] = "Excluído"
+                        self.tree.item(child, values=values)
+                        deleted_count += 1
+                    except Exception as e:
+                        print(f"Erro ao excluir {filepath}: {e}")
+                        error_count += 1
+                        
+        msg = f"{deleted_count} arquivos com extensão '{ext_to_delete}' foram excluídos."
+        if error_count > 0:
+            msg += f"\n{error_count} erros ao excluir."
+        messagebox.showinfo("Resultado da Exclusão", msg)
 
     def on_tree_click(self, event):
         region = self.tree.identify("region", event.x, event.y)
@@ -221,6 +268,10 @@ class App(tk.Tk):
         for item in self.tree.get_children():
             self.tree.delete(item)
             
+        self.combo_delete_ext.set('')
+        self.combo_delete_ext['values'] = []
+        self.btn_delete_all.config(state='disabled')
+            
         results_found = 0
         base_names = {}
         
@@ -246,6 +297,8 @@ class App(tk.Tk):
                 
                 base_names[key][ext].append({"filename": f, "path": display_path})
         
+        found_extensions = set()
+
         # Verificar e popular a tabela
         for key, exts_dict in base_names.items():
             name = key[1] if same_folder_only else key
@@ -283,7 +336,15 @@ class App(tk.Tk):
                         "🗑 Excluir"
                     ))
                     results_found += 1
+                    found_extensions.add(ext)
                     
+        if results_found > 0:
+            found_extensions = list(found_extensions)
+            found_extensions.sort()
+            self.combo_delete_ext['values'] = found_extensions
+            self.combo_delete_ext.current(0)
+            self.btn_delete_all.config(state='normal')
+            
         if results_found == 0:
             if analyze_all:
                 messagebox.showinfo("Resultado da Busca", "Nenhum arquivo com nome repetido foi encontrado.")
