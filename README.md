@@ -15,7 +15,8 @@ Uma aplicação desktop desenvolvida em Python (com Tkinter) que permite buscar,
 
 ## 🚀 Funcionalidades
 
-- **Busca por Extensões Específicas**: Procura por arquivos com o mesmo nome que possuem duas extensões específicas definidas pelo usuário.
+- **Busca por Extensões Específicas**: Procura por arquivos com o mesmo nome que possuem duas extensões específicas definidas pelo usuário. A busca ignora diferenças entre maiúsculas e minúsculas (ex: `Nome.xml` e `nome.dxf` são corretamente agrupados).
+- **Listagem de Extensão Única**: Se apenas uma extensão for preenchida, o programa listará todos os arquivos com essa extensão na pasta selecionada, independentemente de haver nomes duplicados.
 - **Analisar Tudo**: Opção para encontrar **quaisquer** arquivos com nomes repetidos, independentemente da extensão.
 - **Filtro de Escopo (Local)**: Pode procurar nomes iguais apenas dentro da mesma pasta, ou de forma global em toda a estrutura de subpastas do diretório selecionado.
 - **Exclusão Direta**: Permite excluir permanentemente arquivos duplicados ou desnecessários de forma rápida, clicando no botão de excluir diretamente na tabela de resultados.
@@ -41,7 +42,9 @@ Para rodar a aplicação através do código-fonte, você precisará ter o Pytho
    ```
 3. Na interface gráfica:
    - Escolha a **Pasta Alvo** usando o botão "Procurar...".
-   - Preencha as extensões que deseja analisar (Ex: `dxf` e `promob`) ou simplesmente marque a opção **"Analisar Tudo"**.
+   - Para procurar pares, preencha as duas extensões que deseja analisar (Ex: `dxf` e `promob`).
+   - Se quiser listar **todos** os arquivos de apenas um tipo, preencha apenas uma extensão e deixe a outra vazia.
+   - Ou simplesmente marque a opção **"Analisar Tudo"** para encontrar nomes repetidos de qualquer extensão.
    - Se desejar que a correspondência de nomes ocorra somente se os arquivos estiverem na mesma pasta exata, marque **"Apenas na mesma pasta"**.
    - Clique em **🔍 Buscar Arquivos**.
    - Você verá uma tabela agrupando os arquivos pelo nome. Para apagar um arquivo indesejado, clique em **🗑 Excluir** na coluna de ação do respectivo arquivo.
@@ -74,3 +77,8 @@ O projeto contém um arquivo de especificação (`buscador.spec`), indicando que
 ## 📄 Licença
 
 Uso livre. Sinta-se à vontade para utilizar, modificar e adaptar o código conforme a sua necessidade!
+
+---
+<p align="center">
+  <b>Versão 1.2.0</b>
+</p>

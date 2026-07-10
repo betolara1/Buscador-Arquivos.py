@@ -26,7 +26,7 @@ def save_config(config):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Buscador de Arquivos com Nomes Iguais")
+        self.title("Buscador de Arquivos com Nomes Iguais - v1.2.0")
         self.geometry("850x600")
         
         # Cores e Estilo Moderno
@@ -253,8 +253,8 @@ class App(tk.Tk):
             messagebox.showerror("Erro", "Por favor, selecione uma pasta válida.")
             return
             
-        if not analyze_all and (not ext1 or not ext2):
-            messagebox.showerror("Erro", "Por favor, preencha as duas extensões ou marque 'Analisar Tudo'.")
+        if not analyze_all and not ext1 and not ext2:
+            messagebox.showerror("Erro", "Por favor, preencha pelo menos uma extensão ou marque 'Analisar Tudo'.")
             return
             
         if not analyze_all:
@@ -287,7 +287,8 @@ class App(tk.Tk):
                 rel_path = os.path.relpath(root, folder)
                 display_path = folder if rel_path == '.' else os.path.join(folder, rel_path)
                 
-                key = (display_path, name) if same_folder_only else name
+                name_lower = name.lower()
+                key = (display_path, name_lower) if same_folder_only else name_lower
                 
                 if key not in base_names:
                     base_names[key] = {}
@@ -311,8 +312,14 @@ class App(tk.Tk):
                 if total_files > 1:
                     match_found = True
             else:
-                if ext1 in exts_dict and ext2 in exts_dict:
-                    match_found = True
+                if ext1 and not ext2:
+                    match_found = (ext1 in exts_dict)
+                elif ext2 and not ext1:
+                    match_found = (ext2 in exts_dict)
+                elif ext1 == ext2:
+                    match_found = (ext1 in exts_dict and len(exts_dict[ext1]) > 1)
+                else:
+                    match_found = (ext1 in exts_dict and ext2 in exts_dict)
                     
             if match_found:
                 parent_text = f"{name} ({display_path_key})" if same_folder_only else name
@@ -323,7 +330,10 @@ class App(tk.Tk):
                     for e in exts_dict:
                         all_files.extend(exts_dict[e])
                 else:
-                    all_files = exts_dict[ext1] + exts_dict[ext2]
+                    if ext1 in exts_dict:
+                        all_files.extend(exts_dict[ext1])
+                    if ext2 and ext2 != ext1 and ext2 in exts_dict:
+                        all_files.extend(exts_dict[ext2])
                     
                 for f_info in all_files:
                     filename = f_info["filename"]
@@ -349,7 +359,11 @@ class App(tk.Tk):
             if analyze_all:
                 messagebox.showinfo("Resultado da Busca", "Nenhum arquivo com nome repetido foi encontrado.")
             else:
-                messagebox.showinfo("Resultado da Busca", f"Nenhum arquivo com os formatos ({ext1} e {ext2}) foi encontrado para o mesmo nome.")
+                if ext1 and ext2 and ext1 != ext2:
+                    messagebox.showinfo("Resultado da Busca", f"Nenhum arquivo com os formatos ({ext1} e {ext2}) foi encontrado para o mesmo nome.")
+                else:
+                    ext_buscada = ext1 if ext1 else ext2
+                    messagebox.showinfo("Resultado da Busca", f"Nenhum arquivo com formato '{ext_buscada}' foi encontrado.")
 
 if __name__ == "__main__":
     app = App()
